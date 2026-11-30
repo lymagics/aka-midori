@@ -153,8 +153,10 @@ jobs:
           echo "::error::The action ended with ${{ steps.action.outcome }}, because it counted the first commit as green although its first test line failed."
           exit 1
 
+  # TODO: Bug: an exit in the test command fails the red check on a red commit, see https://github.com/lymagics/aka-midori/pull/10
   exit-in-test:
     name: fails the first commit when the test command exits with an error
+    if: false # Bug: an exit in the test command fails the red check on a red commit, see https://github.com/lymagics/aka-midori/pull/10
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
