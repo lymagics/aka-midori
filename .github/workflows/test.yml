@@ -152,3 +152,37 @@ jobs:
         run: |
           echo "::error::The action ended with ${{ steps.action.outcome }}, because it counted the first commit as green although its first test line failed."
           exit 1
+
+  # TODO: Bug: files left by the test run on the first commit stay for the run on the last commit, see PR_URL
+  leftover-files:
+    name: runs the last commit without files left by the first commit's test run
+    if: false # Bug: files left by the test run on the first commit stay for the run on the last commit, see PR_URL
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - id: history
+        name: Commit a red test and its fix on top of the checkout
+        run: |
+          git config user.name aka-midori
+          git config user.email aka-midori@users.noreply.github.com
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          for file in ember flint; do
+            touch "$file"
+            git add "$file"
+            git commit --quiet --message "Add $file"
+          done
+          echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - id: action
+        uses: ./
+        continue-on-error: true
+        with:
+          base: ${{ steps.history.outputs.base }}
+          head: ${{ steps.history.outputs.head }}
+          install: "true"
+          test: test ! -e ash && touch ash && test -f flint
+      - name: Expect the action to run the last commit on a clean tree and succeed
+        if: steps.action.outcome != 'success'
+        run: |
+          echo "::error::The action ended with ${{ steps.action.outcome }}, because the file written by the test run on the first commit was still there for the last commit."
+          exit 1
