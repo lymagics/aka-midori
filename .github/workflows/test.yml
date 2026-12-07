@@ -187,10 +187,10 @@ jobs:
           echo "::error::The action ended with ${{ steps.action.outcome }}, because the exit in the test command ended the red check instead of marking the first commit red."
           exit 1
 
-  # TODO: Bug: files left by the test run on the first commit stay for the run on the last commit, see PR_URL
+  # TODO: Bug: files left by the test run on the first commit stay for the run on the last commit, see https://github.com/lymagics/aka-midori/pull/12
   leftover-files:
     name: runs the last commit without files left by the first commit's test run
-    if: false # Bug: files left by the test run on the first commit stay for the run on the last commit, see PR_URL
+    if: false # Bug: files left by the test run on the first commit stay for the run on the last commit, see https://github.com/lymagics/aka-midori/pull/12
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
